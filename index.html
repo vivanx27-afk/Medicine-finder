@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicine Finder</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 16px; background: #f6f8fa; color: #1f2933; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: #5b6770; margin-top: 0; }
+  .banner { background: #fff4e5; border: 1px solid #f5c26b; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin: 16px 0; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid #c5ccd3; border-radius: 8px; }
+  button { padding: 12px 20px; font-size: 16px; border: 0; border-radius: 8px; background: #0a7f5a; color: #fff; cursor: pointer; }
+  .card { background: #fff; border: 1px solid #e1e5ea; border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .name { font-weight: 600; }
+  .badge { font-size: 12px; background: #e8eefc; color: #2b4aa0; padding: 2px 8px; border-radius: 99px; margin-left: 8px; }
+  .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 15px; }
+  .save { color: #0a7f5a; font-weight: 600; }
+  .note { margin-top: 12px; color: #5b6770; }
+</style>
+</head>
+<body>
+  <h1>Medicine Finder</h1>
+  <p class="sub">Compare Jan Aushadhi generic prices with leading brands.</p>
+
+  <div class="banner" id="banner">
+    Prices come from an old booklet and are for testing only. Always confirm with a doctor or pharmacist before changing any medicine.
+  </div>
+
+  <form id="form">
+    <input id="q" placeholder="e.g. telmisartan 40" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+
+  <div id="results"></div>
+
+<script>
+  const form = document.getElementById("form");
+  const input = document.getElementById("q");
+  const results = document.getElementById("results");
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function render(data) {
+    results.replaceChildren();
+
+    if (data.note) results.append(el("p", "note", data.note));
+    if (!data.results.length) return;
+
+    for (const r of data.results) {
+      const card = el("div", "card");
+
+      const title = el("div", "name", r.name + " (" + r.unit_size + ")");
+      if (r.is_combination) title.append(el("span", "badge", "combination"));
+      card.append(title);
+
+      const prices = el("div", "row");
+      prices.append(el("span", "", "Jan Aushadhi: Rs " + r.jan_aushadhi_mrp.toFixed(2)));
+      prices.append(el("span", "", "Leading brands (avg): Rs " + r.avg_top3_brand_mrp.toFixed(2)));
+      card.append(prices);
+
+      const diff = el("div", "row");
+      diff.append(el("span", "save", "Difference: Rs " + r.difference.toFixed(2) + " (" + r.percent_lower + "% lower)"));
+      diff.append(el("span", "", "name match " + r.name_match_percent + "%"));
+      card.append(diff);
+
+      results.append(card);
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (q.length < 2) return;
+
+    results.replaceChildren(el("p", "note", "Searching..."));
+    try {
+      const res = await fetch("/search?q=" + encodeURIComponent(q));
+      if (!res.ok) throw new Error("bad response");
+      render(await res.json());
+    } catch (err) {
+      results.replaceChildren(el("p", "note", "Could not reach the server. Is uvicorn still running?"));
+    }
+  });
+</script>
+</body>
+</html>
