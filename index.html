@@ -49,39 +49,55 @@
   <div id="ocr-area"></div>
 
 <script>
-  function el(tag, cls, text) {
+   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
     if (text !== undefined) node.textContent = text;
     return node;
   }
 
+  function makeCard(r) {
+    const card = el("div", "card");
+    const title = el("div", "name", r.name + " (" + r.unit_size + ")");
+    if (r.is_combination) title.append(el("span", "badge", "combination"));
+    card.append(title);
+
+    const prices = el("div", "row");
+    prices.append(el("span", "", "Jan Aushadhi: Rs " + r.jan_aushadhi_mrp.toFixed(2)));
+    prices.append(el("span", "", "Leading brands (avg): Rs " + r.avg_top3_brand_mrp.toFixed(2)));
+    card.append(prices);
+
+    const diff = el("div", "row");
+    diff.append(el("span", "save", "Difference: Rs " + r.difference.toFixed(2) + " (" + r.percent_lower + "% lower)"));
+    diff.append(el("span", "", "name match " + r.name_match_percent + "%"));
+    card.append(diff);
+    return card;
+  }
+
   function renderInto(container, data) {
     container.replaceChildren();
     if (data.note) container.append(el("p", "note", data.note));
-    for (const r of data.results) {
-      const card = el("div", "card");
-      const title = el("div", "name", r.name + " (" + r.unit_size + ")");
-      if (r.is_combination) title.append(el("span", "badge", "combination"));
-      card.append(title);
 
-      const prices = el("div", "row");
-      prices.append(el("span", "", "Jan Aushadhi: Rs " + r.jan_aushadhi_mrp.toFixed(2)));
-      prices.append(el("span", "", "Leading brands (avg): Rs " + r.avg_top3_brand_mrp.toFixed(2)));
-      card.append(prices);
+    const singles = data.results.filter(r => !r.is_combination);
+    const combos = data.results.filter(r => r.is_combination);
+    const main = singles.length ? singles : combos;
+    for (const r of main) container.append(makeCard(r));
 
-      const diff = el("div", "row");
-      diff.append(el("span", "save", "Difference: Rs " + r.difference.toFixed(2) + " (" + r.percent_lower + "% lower)"));
-      diff.append(el("span", "", "name match " + r.name_match_percent + "%"));
-      card.append(diff);
-      container.append(card);
+    if (singles.length && combos.length) {
+      const box = el("details");
+      box.style.marginTop = "12px";
+      box.append(el("summary", "", "Show " + combos.length + " combination product" + (combos.length > 1 ? "s" : "")));
+      for (const r of combos) box.append(makeCard(r));
+      container.append(box);
     }
   }
 
-  async function runSearch(q, container) {
+  async function runSearch(q, container, form) {
     container.replaceChildren(el("p", "note", "Searching..."));
     try {
-      const res = await fetch("/search?q=" + encodeURIComponent(q));
+      let url = "/search?q=" + encodeURIComponent(q);
+      if (form) url += "&form=" + encodeURIComponent(form);
+      const res = await fetch(url);
       if (!res.ok) throw new Error("bad response");
       renderInto(container, await res.json());
     } catch (err) {
@@ -138,7 +154,7 @@
       const out = el("div");
       item.append(out);
       ocrArea.append(item);
-      items.push({ input, out });
+      items.push({ input, out, form: line.form });
     }
 
     const go = el("button", "", "Find alternatives");
@@ -146,7 +162,7 @@
     go.addEventListener("click", () => {
       for (const it of items) {
         const q = it.input.value.trim();
-        if (q.length >= 2) runSearch(q, it.out);
+        if (q.length >= 2) runSearch(q, it.out, it.form);
       }
     });
     ocrArea.append(go);

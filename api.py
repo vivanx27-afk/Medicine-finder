@@ -13,8 +13,12 @@ def home():
 
 
 @app.get("/search")
-def search_medicine(q: str = Query(..., min_length=2), limit: int = Query(5, ge=1, le=10)):
-    return search(q, limit)
+def search_medicine(
+    q: str = Query(..., min_length=2),
+    limit: int = Query(8, ge=1, le=10),
+    form: str | None = None,
+):
+    return search(q, limit, form)
 
 
 @app.post("/ocr")

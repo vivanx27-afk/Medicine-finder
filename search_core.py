@@ -5,6 +5,12 @@ from rapidfuzz import fuzz
 NUMBER = r"\d+(?:\.\d+)?"
 FILLER = r"\b(mg|mcg|ml|gm|g|iu|w/v|w/w|tablets?|tabs?|ip|film|coated|injection|syrup|capsules?)\b"
 MIN_NAME_SCORE = 85
+FORM_WORDS = {
+    "tablet": r"\b(?:tab|tabs|tablet|tablets)\b",
+    "capsule": r"\b(?:cap|caps|capsule|capsules)\b",
+    "syrup": r"\b(?:syrup|suspension|oral solution|drops|syp)\b",
+    "injection": r"\b(?:inj|injection|vial|amp|ampoule)\b",
+}
 WARNING = ("Prices come from an old booklet and are for testing only. "
            "Always confirm with a doctor or pharmacist before changing any medicine.")
 
@@ -30,7 +36,7 @@ df["name_only"] = df["salt"].apply(name_part)
 df["numbers"] = df["salt"].apply(lambda s: set(re.findall(NUMBER, s)))
 
 
-def search(q, limit=5):
+def search(q, limit=8, form=None):
     q_name = name_part(q)
     q_nums = set(re.findall(NUMBER, q))
     q_words = q_name.replace("+", " ").split()
@@ -43,13 +49,22 @@ def search(q, limit=5):
     work["name_score"] = work["name_only"].apply(lambda n: name_score(q_words, n))
     work["strength_hits"] = work["numbers"].apply(lambda s: len(q_nums & s))
     work["exact"] = work["name_only"] == q_name
+
+    pattern = FORM_WORDS.get(form)
+    if pattern:
+        work["form_match"] = work["salt"].str.lower().str.contains(pattern, regex=True)
+    else:
+        work["form_match"] = True
+
     found = work[work["name_score"] >= MIN_NAME_SCORE]
 
     if found.empty:
         return {"query": q, "note": "No match found. Try another spelling.",
                 "warning": WARNING, "results": []}
 
-    found = found.sort_values(["exact", "strength_hits", "name_score"], ascending=False).head(limit)
+    found = found.sort_values(
+        ["exact", "strength_hits", "form_match", "name_score"], ascending=False
+    ).head(limit)
 
     note = None
     if q_nums and found["strength_hits"].max() == 0:
