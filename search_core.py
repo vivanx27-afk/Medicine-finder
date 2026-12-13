@@ -5,16 +5,22 @@ from rapidfuzz import fuzz
 NUMBER = r"\d+(?:\.\d+)?"
 FILLER = r"\b(mg|mcg|ml|gm|g|iu|w/v|w/w|tablets?|tabs?|ip|film|coated|injection|syrup|capsules?)\b"
 MIN_NAME_SCORE = 85
+MAX_COMBOS = 5
+LIST_DATE = "13 Dec 2026"
+WARNING = (
+    f"Prices are from the official Jan Aushadhi list dated {LIST_DATE} and can change. "
+    "Government sources say Jan Aushadhi medicines are typically 50-80% cheaper than comparable brands; "
+    "exact brand prices vary by shop. This tool only compares options. "
+    "Always confirm with a doctor or pharmacist before changing any medicine."
+)
 FORM_WORDS = {
     "tablet": r"\b(?:tab|tabs|tablet|tablets)\b",
     "capsule": r"\b(?:cap|caps|capsule|capsules)\b",
     "syrup": r"\b(?:syrup|suspension|oral solution|drops|syp)\b",
     "injection": r"\b(?:inj|injection|vial|amp|ampoule)\b",
 }
-WARNING = ("Prices come from an old booklet and are for testing only. "
-           "Always confirm with a doctor or pharmacist before changing any medicine.")
 
-df = pd.read_csv("jan_aushadhi_clean.csv")
+df = pd.read_csv("jan_aushadhi_current.csv")
 df["unit_size"] = df["unit_size"].fillna("")
 
 
@@ -32,11 +38,16 @@ def name_score(q_words, row_name):
     return min(max(fuzz.ratio(w, t) for t in tokens) for w in q_words)
 
 
-df["name_only"] = df["salt"].apply(name_part)
-df["numbers"] = df["salt"].apply(lambda s: set(re.findall(NUMBER, s)))
+def looks_like_combination(name):
+    return bool(re.search(r"\+|,|&|\band\b", name, re.IGNORECASE))
 
 
-def search(q, limit=8, form=None):
+df["name_only"] = df["name"].apply(name_part)
+df["numbers"] = df["name"].apply(lambda s: set(re.findall(NUMBER, s)))
+df["is_combination"] = df["name"].apply(looks_like_combination)
+
+
+def search(q, limit=5, form=None):
     q_name = name_part(q)
     q_nums = set(re.findall(NUMBER, q))
     q_words = q_name.replace("+", " ").split()
@@ -52,37 +63,35 @@ def search(q, limit=8, form=None):
 
     pattern = FORM_WORDS.get(form)
     if pattern:
-        work["form_match"] = work["salt"].str.lower().str.contains(pattern, regex=True)
+        work["form_match"] = work["name"].str.lower().str.contains(pattern, regex=True)
     else:
         work["form_match"] = True
 
     found = work[work["name_score"] >= MIN_NAME_SCORE]
-
     if found.empty:
         return {"query": q, "note": "No match found. Try another spelling.",
                 "warning": WARNING, "results": []}
 
     found = found.sort_values(
-        ["exact", "strength_hits", "form_match", "name_score"], ascending=False
-    ).head(limit)
+        ["form_match", "strength_hits", "exact", "name_score"], ascending=False
+    )
+    singles = found[~found["is_combination"]].head(limit)
+    combos = found[found["is_combination"]].head(MAX_COMBOS)
+    shown = pd.concat([singles, combos])
 
     note = None
-    if q_nums and found["strength_hits"].max() == 0:
+    if q_nums and shown["strength_hits"].max() == 0:
         note = "That strength wasn't found; showing other strengths of the same medicine."
 
     results = []
-    for _, r in found.iterrows():
-        jan = float(r["jan_aushadhi_mrp"])
-        brand = float(r["avg_top3_brand_mrp"])
+    for _, r in shown.iterrows():
         results.append({
-            "name": r["salt"],
+            "name": r["name"],
             "unit_size": r["unit_size"],
-            "is_combination": "+" in r["salt"],
+            "group": r["group"],
+            "is_combination": bool(r["is_combination"]),
             "name_match_percent": round(float(r["name_score"])),
-            "jan_aushadhi_mrp": jan,
-            "avg_top3_brand_mrp": brand,
-            "difference": round(brand - jan, 2),
-            "percent_lower": round((brand - jan) / brand * 100),
+            "jan_aushadhi_mrp": float(r["mrp"]),
         })
 
     return {"query": q, "note": note, "warning": WARNING, "results": results}

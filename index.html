@@ -27,10 +27,10 @@
 </head>
 <body>
   <h1>Medicine Finder</h1>
-  <p class="sub">Compare Jan Aushadhi generic prices with leading brands.</p>
+  <p class="sub">Find Jan Aushadhi generic medicines and their official prices.</p>
 
   <div class="banner">
-    Prices come from an old booklet and are for testing only. Always confirm with a doctor or pharmacist before changing any medicine.
+    Prices are from the official Jan Aushadhi list dated 13 Dec 2026. This tool only compares options. Always confirm with a doctor or pharmacist before changing any medicine.
   </div>
 
   <h2>Search by name</h2>
@@ -49,7 +49,7 @@
   <div id="ocr-area"></div>
 
 <script>
-   function el(tag, cls, text) {
+  function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
     if (text !== undefined) node.textContent = text;
@@ -62,15 +62,10 @@
     if (r.is_combination) title.append(el("span", "badge", "combination"));
     card.append(title);
 
-    const prices = el("div", "row");
-    prices.append(el("span", "", "Jan Aushadhi: Rs " + r.jan_aushadhi_mrp.toFixed(2)));
-    prices.append(el("span", "", "Leading brands (avg): Rs " + r.avg_top3_brand_mrp.toFixed(2)));
-    card.append(prices);
-
-    const diff = el("div", "row");
-    diff.append(el("span", "save", "Difference: Rs " + r.difference.toFixed(2) + " (" + r.percent_lower + "% lower)"));
-    diff.append(el("span", "", "name match " + r.name_match_percent + "%"));
-    card.append(diff);
+    const row = el("div", "row");
+    row.append(el("span", "save", "Jan Aushadhi price: Rs " + r.jan_aushadhi_mrp.toFixed(2)));
+    row.append(el("span", "", r.group));
+    card.append(row);
     return card;
   }
 

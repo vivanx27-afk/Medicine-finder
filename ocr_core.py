@@ -11,7 +11,12 @@ DOSAGE_START = re.compile(
     re.IGNORECASE,
 )
 LOOKALIKE = str.maketrans({"@": "0", "O": "0", "o": "0", "l": "1", "I": "1"})
-
+FORM_OF = {
+    "tab": "tablet", "tablet": "tablet",
+    "cap": "capsule", "capsule": "capsule",
+    "syp": "syrup", "syrup": "syrup",
+    "inj": "injection", "injection": "injection",
+}
 
 def fix_digits(line):
     words = []
@@ -39,5 +44,7 @@ def read_prescription(image_bytes):
     for raw in medicine_lines:
         query = to_query(raw)
         if len(query) >= 3:
-            found.append({"read": raw, "query": query})
+            m = PREFIX.match(raw)
+            form = FORM_OF.get(m.group(1).lower()) if m else None
+            found.append({"read": raw, "query": query, "form": form})
     return found
