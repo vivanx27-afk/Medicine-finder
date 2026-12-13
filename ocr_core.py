@@ -1,9 +1,11 @@
 import io
+import platform
 import re
 import pytesseract
 from PIL import Image
 
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+if platform.system() == "Windows":
+    pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
 PREFIX = re.compile(r"^(tab|tablet|cap|capsule|syp|syrup|inj|injection)\b\.?\s*", re.IGNORECASE)
 DOSAGE_START = re.compile(
@@ -17,6 +19,7 @@ FORM_OF = {
     "syp": "syrup", "syrup": "syrup",
     "inj": "injection", "injection": "injection",
 }
+
 
 def fix_digits(line):
     words = []
