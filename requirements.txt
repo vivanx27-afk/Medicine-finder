@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+rapidfuzz
+pdfplumber
+pytesseract
+pillow
+python-multipart
