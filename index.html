@@ -7,39 +7,48 @@
 <style>
   body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 16px; background: #f6f8fa; color: #1f2933; }
   h1 { margin-bottom: 4px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
   .sub { color: #5b6770; margin-top: 0; }
   .banner { background: #fff4e5; border: 1px solid #f5c26b; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin: 16px 0; }
-  form { display: flex; gap: 8px; }
-  input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid #c5ccd3; border-radius: 8px; }
+  .row-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text] { flex: 1; min-width: 180px; padding: 12px; font-size: 16px; border: 1px solid #c5ccd3; border-radius: 8px; }
+  input[type=file] { flex: 1; padding: 8px 0; }
   button { padding: 12px 20px; font-size: 16px; border: 0; border-radius: 8px; background: #0a7f5a; color: #fff; cursor: pointer; }
+  button.secondary { background: #2b4aa0; }
   .card { background: #fff; border: 1px solid #e1e5ea; border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
   .name { font-weight: 600; }
   .badge { font-size: 12px; background: #e8eefc; color: #2b4aa0; padding: 2px 8px; border-radius: 99px; margin-left: 8px; }
   .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 15px; }
   .save { color: #0a7f5a; font-weight: 600; }
   .note { margin-top: 12px; color: #5b6770; }
+  .read { font-size: 13px; color: #5b6770; margin: 2px 0 6px; }
+  .item { background: #fff; border: 1px solid #e1e5ea; border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
 </style>
 </head>
 <body>
   <h1>Medicine Finder</h1>
   <p class="sub">Compare Jan Aushadhi generic prices with leading brands.</p>
 
-  <div class="banner" id="banner">
+  <div class="banner">
     Prices come from an old booklet and are for testing only. Always confirm with a doctor or pharmacist before changing any medicine.
   </div>
 
-  <form id="form">
-    <input id="q" placeholder="e.g. telmisartan 40" autocomplete="off">
+  <h2>Search by name</h2>
+  <form id="form" class="row-form">
+    <input type="text" id="q" placeholder="e.g. telmisartan 40" autocomplete="off">
     <button type="submit">Search</button>
   </form>
-
   <div id="results"></div>
 
-<script>
-  const form = document.getElementById("form");
-  const input = document.getElementById("q");
-  const results = document.getElementById("results");
+  <h2>Or upload a prescription photo</h2>
+  <p class="note" style="margin-top:0">Works best on clear, printed text. Handwriting is often misread, so always check the boxes below. The photo is read in memory and not stored by this app.</p>
+  <form id="upload" class="row-form">
+    <input type="file" id="file" accept="image/*">
+    <button type="submit" class="secondary">Read photo</button>
+  </form>
+  <div id="ocr-area"></div>
 
+<script>
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -47,15 +56,11 @@
     return node;
   }
 
-  function render(data) {
-    results.replaceChildren();
-
-    if (data.note) results.append(el("p", "note", data.note));
-    if (!data.results.length) return;
-
+  function renderInto(container, data) {
+    container.replaceChildren();
+    if (data.note) container.append(el("p", "note", data.note));
     for (const r of data.results) {
       const card = el("div", "card");
-
       const title = el("div", "name", r.name + " (" + r.unit_size + ")");
       if (r.is_combination) title.append(el("span", "badge", "combination"));
       card.append(title);
@@ -69,25 +74,83 @@
       diff.append(el("span", "save", "Difference: Rs " + r.difference.toFixed(2) + " (" + r.percent_lower + "% lower)"));
       diff.append(el("span", "", "name match " + r.name_match_percent + "%"));
       card.append(diff);
-
-      results.append(card);
+      container.append(card);
     }
   }
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const q = input.value.trim();
-    if (q.length < 2) return;
-
-    results.replaceChildren(el("p", "note", "Searching..."));
+  async function runSearch(q, container) {
+    container.replaceChildren(el("p", "note", "Searching..."));
     try {
       const res = await fetch("/search?q=" + encodeURIComponent(q));
       if (!res.ok) throw new Error("bad response");
-      render(await res.json());
+      renderInto(container, await res.json());
     } catch (err) {
-      results.replaceChildren(el("p", "note", "Could not reach the server. Is uvicorn still running?"));
+      container.replaceChildren(el("p", "note", "Could not reach the server. Is uvicorn still running?"));
+    }
+  }
+
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = document.getElementById("q").value.trim();
+    if (q.length >= 2) runSearch(q, document.getElementById("results"));
+  });
+
+  const ocrArea = document.getElementById("ocr-area");
+
+  document.getElementById("upload").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const file = document.getElementById("file").files[0];
+    if (!file) { ocrArea.replaceChildren(el("p", "note", "Choose an image first.")); return; }
+
+    ocrArea.replaceChildren(el("p", "note", "Reading the photo..."));
+    const body = new FormData();
+    body.append("file", file);
+
+    try {
+      const res = await fetch("/ocr", { method: "POST", body });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Could not read the photo.");
+      }
+      const data = await res.json();
+      showLines(data.lines);
+    } catch (err) {
+      ocrArea.replaceChildren(el("p", "note", err.message));
     }
   });
+
+  function showLines(lines) {
+    ocrArea.replaceChildren();
+    if (!lines.length) {
+      ocrArea.append(el("p", "note", "No medicine text was found. Try a clearer, closer photo."));
+      return;
+    }
+    ocrArea.append(el("p", "note", "Check what we read. Fix any wrong name or strength, then press the button."));
+
+    const items = [];
+    for (const line of lines) {
+      const item = el("div", "item");
+      item.append(el("div", "read", "Read from photo: " + line.read));
+      const input = el("input");
+      input.type = "text";
+      input.value = line.query;
+      item.append(input);
+      const out = el("div");
+      item.append(out);
+      ocrArea.append(item);
+      items.push({ input, out });
+    }
+
+    const go = el("button", "", "Find alternatives");
+    go.style.marginTop = "14px";
+    go.addEventListener("click", () => {
+      for (const it of items) {
+        const q = it.input.value.trim();
+        if (q.length >= 2) runSearch(q, it.out);
+      }
+    });
+    ocrArea.append(go);
+  }
 </script>
 </body>
 </html>
