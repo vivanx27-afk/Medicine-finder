@@ -18,14 +18,31 @@ Find cheaper generic alternatives for your medicines, using the official **Jan A
 
 ## Features
 
-- **Search by brand or salt:** typing a brand such as *Dolo 650* is matched to its active salt (Paracetamol), with a note explaining the match.
-- **Typo-tolerant matching:** fuzzy search handles spelling mistakes, for example *telmisarten 40*.
-- **Prescription photo upload:** text is read with OCR and shown in editable boxes so you can fix mistakes before searching.
-- **Salt first, then alternatives:** each result shows the pack size, the Jan Aushadhi price, and whether it is a combination medicine.
-- **Patient tools:** pharmacist slip, read-aloud, WhatsApp share, a personal health card stored on your own device, medicine reminders, hydration tracker and a general diet guide.
-- **Language switcher:** English, Hindi, Tamil, Telugu, Bengali, Marathi, Gujarati and Kannada.
-- **Nearby help:** link to find Jan Aushadhi Kendras, and India emergency numbers (112, 108).
+**Search**
+- Brand-to-salt conversion for popular Indian brands (Dolo 650, Pantocid 40, Telma 40, Pan-D, Glycomet 500, Augmentin 625 and more), keeping the strength
+- Live suggestions after 2 characters, quick-search chips and a dosage-form filter (tablet, capsule, syrup)
+- Fuzzy search over about 1,800 official Jan Aushadhi medicines, with pack size, price per unit, category and MRP
 
+**Prescription scanning**
+- Image upload (JPG, PNG, WEBP up to 10 MB) or live phone camera capture
+- Hybrid OCR: Tesseract through the FastAPI `/ocr` endpoint, plus an AI vision option
+- Editable confirmation screen: add, remove or edit medicines, form, timing (for example 1-0-1 after food) and duration
+
+**Results and safety**
+- Three-part results: medicines read, common use with typical recovery time, best Jan Aushadhi matches
+- Duplicate active-salt alert when two medicines contain the same ingredient
+- Bilingual pharmacist slip (English and Hindi) to show at a Kendra
+- One-tap WhatsApp share with a disclaimer
+
+**3D model**
+- Interactive 3D capsule (Three.js / WebGL): rotate, split X-ray view and pulse effect
+
+**Accessibility and personal health**
+- 8 languages (English, Hindi, Tamil, Telugu, Bengali, Marathi, Gujarati, Kannada) with voice read-aloud
+- Personal health and hospital card stored only on the user's device
+- Medicine reminders, hydration tracker, 60-second breathing timer and a general weekly diet chart
+- Kendra locator by GPS or PIN code, India emergency numbers (112, 108) and a permanent disclaimer
+- Light and dark theme, with sound feedback that can be turned off
 ## How it works
 
 1. The prescription image is sent to the `/ocr` endpoint, which reads the text with Tesseract and extracts medicine lines.
