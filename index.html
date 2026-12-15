@@ -144,6 +144,16 @@
     }
     .page-enter { animation: pageFade 0.35s ease forwards; }
 
+    /* Keep WebGL canvas drawing buffer alive across tab switches */
+    .landing-inactive {
+      position: absolute !important;
+      left: -9999px !important;
+      top: 0 !important;
+      width: 100% !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
     #hero-canvas-wrapper {
       position: relative;
       width: 100%;
@@ -1041,7 +1051,13 @@
       state.currentPage = page;
       ['landing', 'upload', 'confirm', 'results', 'dashboard', 'daily', 'kendra'].forEach((id) => {
         const el = document.getElementById(`screen-${id}`);
-        if (el) el.classList.toggle('hidden', id !== page);
+        if (!el) return;
+        if (id === 'landing') {
+          el.classList.remove('hidden');
+          el.classList.toggle('landing-inactive', page !== 'landing');
+        } else {
+          el.classList.toggle('hidden', id !== page);
+        }
       });
       document.querySelectorAll('.nav-tab').forEach((btn) => {
         const active = btn.dataset.nav === page;
@@ -1050,6 +1066,14 @@
         btn.classList.toggle('dark:text-teal-300', active);
       });
       document.getElementById('mobile-menu').classList.add('hidden');
+      if (page === 'landing') {
+        requestAnimationFrame(() => {
+          if (typeof window.resizeThreeHero === 'function') window.resizeThreeHero();
+        });
+        setTimeout(() => {
+          if (typeof window.resizeThreeHero === 'function') window.resizeThreeHero();
+        }, 60);
+      }
       if (page === 'confirm') renderConfirmList();
       if (page === 'dashboard') renderDashboard();
       if (page === 'daily') renderDailyHealth();
@@ -1680,12 +1704,21 @@
       if (!wrapper || !canvas || typeof THREE === 'undefined') return;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(36, wrapper.clientWidth / wrapper.clientHeight, 0.1, 100);
+      const camera = new THREE.PerspectiveCamera(
+        36,
+        (wrapper.clientWidth || 320) / (wrapper.clientHeight || 300),
+        0.1,
+        100
+      );
       camera.position.set(0, 0.1, 8.3);
 
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+      renderer.setSize(wrapper.clientWidth || 320, wrapper.clientHeight || 300);
+
+      canvas.addEventListener('webglcontextrestored', () => {
+        if (typeof window.resizeThreeHero === 'function') window.resizeThreeHero();
+      });
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.95));
       const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
@@ -1870,6 +1903,24 @@
         camera.updateProjectionMatrix();
         renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
       });
+
+      window.resizeThreeHero = () => {
+        const w = wrapper.clientWidth || 320;
+        const h = wrapper.clientHeight || 300;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+        renderer.render(scene, camera);
+      };
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (wrapper.clientWidth > 0 && wrapper.clientHeight > 0) {
+            window.resizeThreeHero();
+          }
+        });
+        ro.observe(wrapper);
+      }
 
       const clock = new THREE.Clock();
       function animate() {
