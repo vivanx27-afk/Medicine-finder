@@ -303,33 +303,33 @@
             Upload your prescription. Find cheaper, 100% bioequivalent generic medicines
           </p>
 
-          <!-- Primary CTA Buttons -->
-          <div class="flex flex-wrap items-center gap-3.5 pt-1">
-            <button type="button" onclick="navigateTo('upload')" class="neu-btn-primary px-7 py-3.5 sm:py-4 text-sm sm:text-base font-extrabold flex items-center justify-center gap-2.5 cursor-pointer">
-              <span>📤</span>
-              <span id="txt-upload-btn">Upload prescription</span>
-            </button>
-
-            <button type="button" onclick="navigateTo('kendra')" class="neu-btn px-6 py-3.5 sm:py-4 text-sm sm:text-base font-bold flex items-center justify-center gap-2 cursor-pointer">
-              <span class="text-teal-600">📍</span>
-              <span id="txt-kendras-btn">Nearby Kendras</span>
-            </button>
+          <!-- Instant Branded or Active Salt Search Pill -->
+          <div class="relative max-w-xl">
+            <form onsubmit="handleQuickSearch(event)" class="neu-pill p-2 pl-4 flex items-center gap-2">
+              <span class="text-slate-500">🔍</span>
+              <input id="quick-salt-input" type="text" autocomplete="off" oninput="handleSearchAutocomplete(this.value)" onfocus="handleSearchAutocomplete(this.value)" placeholder="Search branded medicine (e.g., Dolo 650, Pantocid, Telma) or salt..." class="w-full bg-transparent text-xs sm:text-sm font-medium focus:outline-none" />
+              <select id="quick-form-select" aria-label="Dosage Form" class="hidden sm:block bg-transparent text-xs font-bold opacity-75 px-2 focus:outline-none">
+                <option value="">All Forms</option>
+                <option value="tablet">Tablet</option>
+                <option value="capsule">Capsule</option>
+                <option value="syrup">Syrup</option>
+              </select>
+              <button type="submit" class="neu-btn-primary !rounded-full px-6 py-2.5 text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
+                Search
+              </button>
+            </form>
+            <div id="search-autocomplete-box" class="hidden absolute left-0 right-0 mt-2 neu-card !rounded-2xl p-2 z-30 space-y-1"></div>
           </div>
 
-          <!-- Instant Branded or Active Salt Search Bar -->
-          <form onsubmit="handleQuickSearch(event)" class="neu-pill p-2 pl-4 flex items-center gap-2 max-w-xl">
-            <span class="text-slate-500">🔍</span>
-            <input id="quick-salt-input" type="text" placeholder="Search branded medicine (e.g., Pantocid, Telma) or active salt..." class="w-full bg-transparent text-xs sm:text-sm font-medium focus:outline-none" />
-            <select id="quick-form-select" aria-label="Dosage Form" class="hidden sm:block bg-transparent text-xs font-bold opacity-75 px-2 focus:outline-none">
-              <option value="">All Forms</option>
-              <option value="tablet">Tablet</option>
-              <option value="capsule">Capsule</option>
-              <option value="syrup">Syrup</option>
-            </select>
-            <button type="submit" class="neu-btn-primary !rounded-full px-6 py-2.5 text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">
-              Search
-            </button>
-          </form>
+          <!-- One-Tap Popular Indian Brand & Salt Chips -->
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <span class="text-[11px] font-extrabold uppercase opacity-65">Popular:</span>
+            <button type="button" onclick="runSaltSearch('Dolo 650')" class="neu-pill px-3 py-1 text-[11px] font-extrabold text-teal-700 dark:text-teal-300 cursor-pointer hover:scale-105 transition-transform">Dolo 650</button>
+            <button type="button" onclick="runSaltSearch('Pantocid 40')" class="neu-pill px-3 py-1 text-[11px] font-extrabold cursor-pointer hover:scale-105 transition-transform">Pantocid 40</button>
+            <button type="button" onclick="runSaltSearch('Telma 40')" class="neu-pill px-3 py-1 text-[11px] font-extrabold cursor-pointer hover:scale-105 transition-transform">Telma 40</button>
+            <button type="button" onclick="runSaltSearch('Glycomet 500')" class="neu-pill px-3 py-1 text-[11px] font-extrabold cursor-pointer hover:scale-105 transition-transform">Glycomet 500</button>
+            <button type="button" onclick="runSaltSearch('Augmentin 625')" class="neu-pill px-3 py-1 text-[11px] font-extrabold cursor-pointer hover:scale-105 transition-transform">Augmentin 625</button>
+          </div>
           <p id="quick-search-error" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400"></p>
         </div>
 
@@ -643,9 +643,28 @@
         <button type="button" onclick="navigateTo('confirm')" class="neu-btn px-4 py-2.5 text-sm font-bold cursor-pointer">← Edit Query / Lines</button>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="openPharmacistSlip()" class="neu-btn px-4 py-2.5 text-sm font-extrabold text-teal-700 dark:text-teal-300 cursor-pointer">📋 Pharmacist Slip</button>
           <button type="button" onclick="readResultsAloud()" class="neu-btn px-4 py-2.5 text-sm font-bold cursor-pointer">🔊 Read Aloud</button>
           <a id="whatsapp-share-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="neu-btn px-4 py-2.5 text-sm font-bold text-emerald-700 dark:text-emerald-300">💬 Share on WhatsApp</a>
           <button type="button" onclick="navigateTo('dashboard')" class="neu-btn-primary px-5 py-2.5 text-sm font-extrabold cursor-pointer">Patient Card & Hospital →</button>
+        </div>
+      </div>
+
+      <!-- Counter Pharmacist Slip Modal (Bilingual English + Hindi High-Contrast Card) -->
+      <div id="pharmacist-slip-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="neu-card max-w-lg w-full p-6 sm:p-8 space-y-5 relative">
+          <div class="flex items-center justify-between border-b border-slate-300/40 dark:border-slate-700/50 pb-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-teal-600 dark:text-teal-400">PMBJP Jan Aushadhi Counter Slip</span>
+              <h3 class="text-lg sm:text-xl font-extrabold">जन औषधि केंद्र पर्ची / Salt Request</h3>
+            </div>
+            <button type="button" onclick="closePharmacistSlip()" class="neu-pill w-9 h-9 flex items-center justify-center font-extrabold cursor-pointer">✕</button>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold opacity-80">Show this screen directly to the pharmacist at any Pradhan Mantri Bhartiya Janaushadhi Kendra:</p>
+          <div id="pharmacist-slip-body" class="space-y-3 max-h-[55vh] overflow-y-auto"></div>
+          <div class="neu-inset-sm p-3 text-xs font-bold">
+            ⚠️ कृपया फार्मासिस्ट से सक्रिय सॉल्ट और पावर (mg) की पुष्टि करें। / Always verify active salt & strength with pharmacist.
+          </div>
         </div>
       </div>
 
@@ -887,6 +906,75 @@
   <script>
     const GEMINI_API_KEY = '';
 
+    const state = {
+      currentPage: 'landing',
+      lang: localStorage.getItem('mf_lang') || 'en',
+      soundEnabled: true,
+      apiBaseUrl: localStorage.getItem('mf_api_url') || 'http://127.0.0.1:8000',
+      medicines: [],
+      searchResponses: [],
+      aiAnalysis: null,
+      waterGlasses: Number(localStorage.getItem('mf_water') || 3),
+      takenReminders: [],
+      profile: (() => {
+        try {
+          return JSON.parse(localStorage.getItem('mf_patient_profile') || '{}');
+        } catch (e) {
+          return {};
+        }
+      })()
+    };
+
+    const PMBJP_MIRROR_DATASET = [
+      { name: 'Paracetamol Tablets IP 650 mg', unit_size: '10 Tabs', group: 'Analgesic & Antipyretic', is_combination: false, jan_aushadhi_mrp: 7.0 },
+      { name: 'Paracetamol Tablets IP 500 mg', unit_size: '10 Tabs', group: 'Analgesic & Antipyretic', is_combination: false, jan_aushadhi_mrp: 5.5 },
+      { name: 'Aceclofenac 100 mg & Paracetamol 325 mg Tablets', unit_size: '10 Tabs', group: 'Analgesic & Antipyretic', is_combination: true, jan_aushadhi_mrp: 11.0 },
+      { name: 'Ibuprofen Tablets IP 400 mg', unit_size: '15 Tabs', group: 'Analgesic & Antipyretic', is_combination: false, jan_aushadhi_mrp: 9.0 },
+      { name: 'Diclofenac Sodium Gastro-Resistant Tablets IP 50 mg', unit_size: '10 Tabs', group: 'Analgesic & Antipyretic', is_combination: false, jan_aushadhi_mrp: 6.0 },
+      { name: 'Telmisartan Tablets IP 40 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 14.0 },
+      { name: 'Telmisartan 40 mg & Amlodipine 5 mg Tablets', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: true, jan_aushadhi_mrp: 19.0 },
+      { name: 'Amlodipine Tablets IP 5 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 6.5 },
+      { name: 'Atorvastatin Tablets IP 10 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 9.0 },
+      { name: 'Atorvastatin Tablets IP 20 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 15.0 },
+      { name: 'Rosuvastatin Tablets IP 10 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 16.0 },
+      { name: 'Aspirin Gastro-Resistant Tablets IP 75 mg', unit_size: '14 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 4.5 },
+      { name: 'Metformin Hydrochloride Prolonged-Release Tablets IP 500 mg', unit_size: '10 Tabs', group: 'Anti-Diabetic', is_combination: false, jan_aushadhi_mrp: 8.5 },
+      { name: 'Glimepiride 2 mg & Metformin Hydrochloride 500 mg SR Tablets', unit_size: '10 Tabs', group: 'Anti-Diabetic', is_combination: true, jan_aushadhi_mrp: 16.5 },
+      { name: 'Pantoprazole Gastro-Resistant Tablets IP 40 mg', unit_size: '10 Tabs', group: 'Gastrointestinal', is_combination: false, jan_aushadhi_mrp: 11.0 },
+      { name: 'Pantoprazole 40 mg & Domperidone 30 mg SR Capsules', unit_size: '10 Caps', group: 'Gastrointestinal', is_combination: true, jan_aushadhi_mrp: 18.0 },
+      { name: 'Omeprazole Gastro-Resistant Capsules IP 20 mg', unit_size: '10 Caps', group: 'Gastrointestinal', is_combination: false, jan_aushadhi_mrp: 7.5 },
+      { name: 'Rabeprazole Sodium Gastro-Resistant Tablets IP 20 mg', unit_size: '10 Tabs', group: 'Gastrointestinal', is_combination: false, jan_aushadhi_mrp: 10.5 },
+      { name: 'Amoxycillin & Potassium Clavulanate Tablets IP 625 mg', unit_size: '10 Tabs', group: 'Anti-Infectives', is_combination: true, jan_aushadhi_mrp: 48.0 },
+      { name: 'Azithromycin Tablets IP 500 mg', unit_size: '5 Tabs', group: 'Anti-Infectives', is_combination: false, jan_aushadhi_mrp: 35.0 },
+      { name: 'Cefixime Tablets IP 200 mg', unit_size: '10 Tabs', group: 'Anti-Infectives', is_combination: false, jan_aushadhi_mrp: 34.0 },
+      { name: 'Cetirizine Hydrochloride Tablets IP 10 mg', unit_size: '10 Tabs', group: 'Respiratory & Allergy', is_combination: false, jan_aushadhi_mrp: 4.5 },
+      { name: 'Levocetirizine Dihydrochloride Tablets IP 5 mg', unit_size: '10 Tabs', group: 'Respiratory & Allergy', is_combination: false, jan_aushadhi_mrp: 6.0 },
+      { name: 'Montelukast Sodium 10 mg & Levocetirizine 5 mg Tablets', unit_size: '10 Tabs', group: 'Respiratory & Allergy', is_combination: true, jan_aushadhi_mrp: 19.0 },
+      { name: 'Levothyroxine Sodium Tablets IP 50 mcg', unit_size: '100 Tabs', group: 'Thyroid & Endocrine', is_combination: false, jan_aushadhi_mrp: 32.0 },
+      { name: 'Vitamin D3 (Cholecalciferol) Capsules 60000 IU', unit_size: '4 Caps', group: 'Vitamins & Minerals', is_combination: false, jan_aushadhi_mrp: 22.0 },
+      { name: 'Calcium Carbonate 1250 mg & Vitamin D3 250 IU Tablets', unit_size: '15 Tabs', group: 'Vitamins & Minerals', is_combination: true, jan_aushadhi_mrp: 18.0 }
+    ];
+
+    function playTone(type = 'click') {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(type === 'pulse' ? 520 : 660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(type === 'pulse' ? 880 : 440, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.03, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.09);
+      } catch (e) {}
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -971,79 +1059,129 @@
     };
 
     const BRAND_TO_SALT_MAP = {
-      pantocid: 'pantoprazole 40',
-      'pan-d': 'pantoprazole 40 domperidone 30',
-      pan40: 'pantoprazole 40',
-      telma: 'telmisartan 40',
-      telmikind: 'telmisartan 40',
-      dolo: 'paracetamol 650',
-      calpol: 'paracetamol 500',
-      crocin: 'paracetamol 650',
-      lipitor: 'atorvastatin 10',
-      atorva: 'atorvastatin 10',
-      glycomet: 'metformin 500',
-      augmentin: 'amoxycillin potassium clavulanate 625',
-      azithral: 'azithromycin 500',
-      ecosprin: 'aspirin 75',
-      thyronorm: 'levothyroxine 50'
+      pantocid: 'pantoprazole',
+      'pan-d': 'pantoprazole domperidone',
+      'pan d': 'pantoprazole domperidone',
+      pan: 'pantoprazole',
+      telma: 'telmisartan',
+      telmikind: 'telmisartan',
+      dolo: 'paracetamol',
+      calpol: 'paracetamol',
+      crocin: 'paracetamol',
+      combiflam: 'ibuprofen paracetamol',
+      zerodol: 'aceclofenac',
+      'zerodol-p': 'aceclofenac paracetamol',
+      lipitor: 'atorvastatin',
+      atorva: 'atorvastatin',
+      rosuvas: 'rosuvastatin',
+      glycomet: 'metformin',
+      amaryl: 'glimepiride',
+      augmentin: 'amoxycillin potassium clavulanate',
+      moxikind: 'amoxycillin potassium clavulanate',
+      azithral: 'azithromycin',
+      taxim: 'cefixime',
+      ecosprin: 'aspirin',
+      thyronorm: 'levothyroxine',
+      eltroxin: 'levothyroxine',
+      montair: 'montelukast levocetirizine',
+      okacet: 'cetirizine',
+      allegra: 'fexofenadine',
+      shelcal: 'calcium carbonate vitamin d3'
     };
 
-    const PMBJP_MIRROR_DATASET = [
-      { name: 'Paracetamol Tablets IP 650 mg', unit_size: '10 Tabs', group: 'Analgesic & Antipyretic', is_combination: false, jan_aushadhi_mrp: 7.0 },
-      { name: 'Paracetamol Tablets IP 500 mg', unit_size: '10 Tabs', group: 'Analgesic & Antipyretic', is_combination: false, jan_aushadhi_mrp: 5.5 },
-      { name: 'Aceclofenac 100 mg & Paracetamol 325 mg Tablets', unit_size: '10 Tabs', group: 'Analgesic & Antipyretic', is_combination: true, jan_aushadhi_mrp: 11.0 },
-      { name: 'Telmisartan Tablets IP 40 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 14.0 },
-      { name: 'Telmisartan 40 mg & Amlodipine 5 mg Tablets', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: true, jan_aushadhi_mrp: 19.0 },
-      { name: 'Amlodipine Tablets IP 5 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 6.5 },
-      { name: 'Atorvastatin Tablets IP 10 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 16.0 },
-      { name: 'Atorvastatin Tablets IP 20 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 15.0 },
-      { name: 'Rosuvastatin Tablets IP 10 mg', unit_size: '10 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 16.0 },
-      { name: 'Aspirin Gastro-Resistant Tablets IP 75 mg', unit_size: '14 Tabs', group: 'Cardiovascular', is_combination: false, jan_aushadhi_mrp: 4.5 },
-      { name: 'Metformin Hydrochloride Prolonged-Release Tablets IP 500 mg', unit_size: '10 Tabs', group: 'Anti-Diabetic', is_combination: false, jan_aushadhi_mrp: 8.5 },
-      { name: 'Glimepiride Tablets IP 2 mg', unit_size: '10 Tabs', group: 'Anti-Diabetic', is_combination: false, jan_aushadhi_mrp: 11.0 },
-      { name: 'Glimepiride 2 mg & Metformin Hydrochloride 500 mg SR Tablets', unit_size: '10 Tabs', group: 'Anti-Diabetic', is_combination: true, jan_aushadhi_mrp: 16.5 },
-      { name: 'Pantoprazole Gastro-Resistant Tablets IP 40 mg', unit_size: '10 Tabs', group: 'Gastrointestinal', is_combination: false, jan_aushadhi_mrp: 24.0 },
-      { name: 'Pantoprazole 40 mg & Domperidone 30 mg SR Capsules', unit_size: '10 Caps', group: 'Gastrointestinal', is_combination: true, jan_aushadhi_mrp: 18.0 },
-      { name: 'Omeprazole Gastro-Resistant Capsules IP 20 mg', unit_size: '10 Caps', group: 'Gastrointestinal', is_combination: false, jan_aushadhi_mrp: 7.5 },
-      { name: 'Amoxycillin & Potassium Clavulanate Tablets IP 625 mg', unit_size: '10 Tabs', group: 'Anti-Infectives', is_combination: true, jan_aushadhi_mrp: 48.0 },
-      { name: 'Azithromycin Tablets IP 500 mg', unit_size: '5 Tabs', group: 'Anti-Infectives', is_combination: false, jan_aushadhi_mrp: 35.0 },
-      { name: 'Cefixime Tablets IP 200 mg', unit_size: '10 Tabs', group: 'Anti-Infectives', is_combination: false, jan_aushadhi_mrp: 34.0 },
-      { name: 'Cetirizine Hydrochloride Tablets IP 10 mg', unit_size: '10 Tabs', group: 'Respiratory & Allergy', is_combination: false, jan_aushadhi_mrp: 4.5 },
-      { name: 'Montelukast Sodium 10 mg & Levocetirizine 5 mg Tablets', unit_size: '10 Tabs', group: 'Respiratory & Allergy', is_combination: true, jan_aushadhi_mrp: 19.0 },
-      { name: 'Levothyroxine Sodium Tablets IP 50 mcg', unit_size: '100 Tabs', group: 'Thyroid & Endocrine', is_combination: false, jan_aushadhi_mrp: 32.0 },
-      { name: 'Vitamin D3 (Cholecalciferol) Capsules 60000 IU', unit_size: '4 Caps', group: 'Vitamins & Minerals', is_combination: false, jan_aushadhi_mrp: 22.0 }
-    ];
-
-    const state = {
-      currentPage: 'landing',
-      lang: localStorage.getItem('mf_lang') || 'en',
-      soundEnabled: true,
-      apiBaseUrl: localStorage.getItem('mf_api_url') || 'http://127.0.0.1:8000',
-      medicines: [],
-      aiAnalysis: null,
-      searchResponses: [],
-      waterGlasses: Number(localStorage.getItem('mf_water') || 3),
-      takenReminders: [],
-      profile: JSON.parse(localStorage.getItem('mf_patient_profile') || '{}')
+    const CLINICAL_SALT_GUIDE = {
+      paracetamol: {
+        condition: 'Fever (Pyrexia), Headache, Body Ache & Mild-to-Moderate Pain',
+        recovery: '2–5 days for viral fever or acute pain (consult doctor if fever persists beyond 3 days)',
+        usage: 'Take after meals with water; do not exceed 4,000 mg in 24 hours.'
+      },
+      pantoprazole: {
+        condition: 'Acidity, Acid Reflux (GERD), Gastritis & Heartburn',
+        recovery: '3–14 days for acute acidity; 4–8 weeks if prescribed for ulcer healing',
+        usage: 'Swallow whole 30–45 minutes before breakfast on an empty stomach.'
+      },
+      telmisartan: {
+        condition: 'High Blood Pressure (Hypertension) & Cardiovascular Protection',
+        recovery: 'Ongoing daily maintenance therapy (blood pressure stabilizes within 2–4 weeks)',
+        usage: 'Take at the same time each morning; monitor blood pressure regularly.'
+      },
+      atorvastatin: {
+        condition: 'High Cholesterol (Hyperlipidemia) & Heart Risk Reduction',
+        recovery: 'Ongoing long-term lipid control (cholesterol levels improve in 4–6 weeks)',
+        usage: 'Can be taken once daily with or without food.'
+      },
+      metformin: {
+        condition: 'Type 2 Diabetes Mellitus (Blood Sugar Control)',
+        recovery: 'Ongoing daily glycemic management alongside balanced diet and exercise',
+        usage: 'Take with or immediately after meals to minimize stomach upset.'
+      },
+      amoxycillin: {
+        condition: 'Bacterial Infections (Throat, Sinus, Ear, Chest or Urinary Tract)',
+        recovery: '5–7 days full antibiotic course (do not stop early even if you feel better)',
+        usage: 'Take after food at evenly spaced intervals as prescribed.'
+      },
+      azithromycin: {
+        condition: 'Respiratory Tract, Throat or Soft-Tissue Bacterial Infection',
+        recovery: '3–5 days standard antibiotic course',
+        usage: 'Take once daily 1 hour before or 2 hours after meals.'
+      },
+      cetirizine: {
+        condition: 'Allergic Rhinitis, Sneezing, Runny Nose, Hives & Skin Itching',
+        recovery: '1–5 days for seasonal allergy flare-ups',
+        usage: 'Preferably take in the evening as it may cause mild drowsiness.'
+      },
+      levothyroxine: {
+        condition: 'Hypothyroidism (Underactive Thyroid Hormone Replacement)',
+        recovery: 'Ongoing daily replacement (TSH levels rechecked every 6–8 weeks)',
+        usage: 'Take first thing in the morning on an empty stomach, 45 mins before tea/breakfast.'
+      }
     };
 
-    function playTone(type = 'click') {
-      if (!state.soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.frequency.setValueAtTime(type === 'pulse' ? 520 : 660, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(type === 'pulse' ? 880 : 440, ctx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.03, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.09);
-      } catch (e) {}
+    function resolveBrandToSaltQuery(rawInput) {
+      const cleaned = String(rawInput || '').trim();
+      const lower = cleaned.toLowerCase();
+      // Match longest brand key first (e.g. "zerodol-p", "pan-d", "dolo")
+      const keys = Object.keys(BRAND_TO_SALT_MAP).sort((a, b) => b.length - a.length);
+      for (const brand of keys) {
+        const regex = new RegExp(`(^|\\b)${brand.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(\\b|\\d|$)`, 'i');
+        if (regex.test(lower)) {
+          const salt = BRAND_TO_SALT_MAP[brand];
+          const replaced = lower.replace(new RegExp(brand.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'i'), salt).replace(/\s+/g, ' ').trim();
+          return {
+            resolvedQuery: replaced,
+            wasBrandTranslated: replaced.toLowerCase() !== lower,
+            originalQuery: cleaned
+          };
+        }
+      }
+      return { resolvedQuery: cleaned, wasBrandTranslated: false, originalQuery: cleaned };
+    }
+
+    function inferClinicalInsight(queries) {
+      const joined = queries.join(' ').toLowerCase();
+      const matchedConditions = [];
+      const matchedRecoveries = [];
+      Object.entries(CLINICAL_SALT_GUIDE).forEach(([salt, info]) => {
+        if (joined.includes(salt)) {
+          matchedConditions.push(info.condition);
+          matchedRecoveries.push(info.recovery);
+        }
+      });
+      if (matchedConditions.length > 0) {
+        return {
+          likelyCondition: matchedConditions.join(' + '),
+          estimatedRecoveryTime: matchedRecoveries[0]
+        };
+      }
+      return null;
+    }
+
+    function computePerUnitCost(mrp, unitSize) {
+      const m = String(unitSize || '').match(/(\d+)\s*(?:tab|cap|sachet|amp|vial)/i);
+      if (m && Number(m[1]) > 1) {
+        return `₹${(mrp / Number(m[1])).toFixed(2)} / unit`;
+      }
+      return null;
     }
 
     function navigateTo(page) {
@@ -1091,12 +1229,14 @@
       state.lang = code;
       localStorage.setItem('mf_lang', code);
       const t = UI_STRINGS[code] || UI_STRINGS.en;
-      document.getElementById('txt-hero-title1').textContent = t.heroTitle1;
-      document.getElementById('txt-hero-title2').textContent = t.heroTitle2;
-      document.getElementById('txt-tagline').textContent = t.tagline;
-      document.getElementById('txt-upload-btn').textContent = t.uploadBtn;
-      document.getElementById('txt-kendras-btn').textContent = t.kendrasBtn;
-      document.getElementById('txt-disclaimer').textContent = t.disclaimer;
+      const el1 = document.getElementById('txt-hero-title1');
+      const el2 = document.getElementById('txt-hero-title2');
+      const elTag = document.getElementById('txt-tagline');
+      const elDisc = document.getElementById('txt-disclaimer');
+      if (el1) el1.textContent = t.heroTitle1;
+      if (el2) el2.textContent = t.heroTitle2;
+      if (elTag) elTag.textContent = t.tagline;
+      if (elDisc) elDisc.textContent = t.disclaimer;
     }
 
     function speakText(text) {
@@ -1143,10 +1283,9 @@
     }
 
     async function searchMedicineQuery(query, form = null) {
-      const rawLower = query.toLowerCase().trim();
-      const mappedQuery = BRAND_TO_SALT_MAP[rawLower] || query.trim();
+      const { resolvedQuery, wasBrandTranslated, originalQuery } = resolveBrandToSaltQuery(query);
       const base = state.apiBaseUrl.replace(/\/$/, '');
-      const params = new URLSearchParams({ q: mappedQuery, limit: '6' });
+      const params = new URLSearchParams({ q: resolvedQuery, limit: '6' });
       if (form) params.set('form', form);
       try {
         const controller = new AbortController();
@@ -1155,11 +1294,12 @@
         clearTimeout(timer);
         if (res.ok) {
           document.getElementById('api-status-label').textContent = 'API Live';
-          return await res.json();
+          const apiData = await res.json();
+          return { ...apiData, query: resolvedQuery, originalQuery, wasBrandTranslated };
         }
       } catch (e) {}
 
-      const clean = mappedQuery.toLowerCase().trim();
+      const clean = resolvedQuery.toLowerCase().trim();
       const words = clean.replace(/\d+(?:\.\d+)?/g, ' ').replace(/\b(mg|mcg|ml|tab|tabs|tablet|cap|capsule|syrup|inj)\b/g, ' ').trim().split(/\s+/).filter(Boolean);
       const nums = clean.match(/\d+(?:\.\d+)?/g) || [];
       const results = PMBJP_MIRROR_DATASET.map((item) => {
@@ -1180,11 +1320,67 @@
         .sort((a, b) => b._rank - a._rank)
         .slice(0, 6);
 
-      return { query: mappedQuery, results, note: results.length === 0 ? 'No match found in mirror list.' : null };
+      return {
+        query: resolvedQuery,
+        originalQuery,
+        wasBrandTranslated,
+        results,
+        note: results.length === 0 ? 'No match found in mirror list.' : null
+      };
     }
+
+    function handleSearchAutocomplete(val) {
+      const box = document.getElementById('search-autocomplete-box');
+      const q = String(val || '').trim().toLowerCase();
+      if (q.length < 2) {
+        box.classList.add('hidden');
+        return;
+      }
+      const brandMatches = Object.entries(BRAND_TO_SALT_MAP)
+        .filter(([b, s]) => b.includes(q) || s.includes(q))
+        .slice(0, 4)
+        .map(([b, s]) => ({
+          label: `${b.charAt(0).toUpperCase() + b.slice(1)} → Active Salt: ${s}`,
+          searchVal: b
+        }));
+      const saltMatches = PMBJP_MIRROR_DATASET
+        .filter((item) => item.name.toLowerCase().includes(q))
+        .slice(0, 3)
+        .map((item) => ({
+          label: `${item.name} (₹${item.jan_aushadhi_mrp.toFixed(2)})`,
+          searchVal: item.name
+        }));
+      const combined = [...brandMatches, ...saltMatches].slice(0, 5);
+      if (!combined.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.innerHTML = combined.map((item) => `
+        <button type="button" onclick="selectAutocompleteItem('${escapeHtml(item.searchVal)}')" class="w-full text-left px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-teal-500/15 flex items-center justify-between cursor-pointer">
+          <span>${escapeHtml(item.label)}</span>
+          <span class="text-teal-600 dark:text-teal-400 text-xs font-extrabold">Compare →</span>
+        </button>
+      `).join('');
+      box.classList.remove('hidden');
+    }
+
+    function selectAutocompleteItem(val) {
+      document.getElementById('quick-salt-input').value = val;
+      document.getElementById('search-autocomplete-box').classList.add('hidden');
+      runSaltSearch(val);
+    }
+
+    document.addEventListener('click', (e) => {
+      const box = document.getElementById('search-autocomplete-box');
+      const input = document.getElementById('quick-salt-input');
+      if (box && input && !box.contains(e.target) && e.target !== input) {
+        box.classList.add('hidden');
+      }
+    });
 
     async function handleQuickSearch(e) {
       e.preventDefault();
+      document.getElementById('search-autocomplete-box').classList.add('hidden');
       const q = document.getElementById('quick-salt-input').value.trim();
       const form = document.getElementById('quick-form-select').value || null;
       const errEl = document.getElementById('quick-search-error');
@@ -1198,11 +1394,14 @@
     }
 
     async function runSaltSearch(q, form = null) {
-      state.medicines = [{ id: `m-${Date.now()}`, readFromPhoto: '', query: q, form: form || 'tablet', dose: '', duration: '' }];
-      state.aiAnalysis = null;
+      const { resolvedQuery } = resolveBrandToSaltQuery(q);
+      const saltKey = Object.keys(CLINICAL_SALT_GUIDE).find((k) => resolvedQuery.toLowerCase().includes(k));
+      const purposeHint = saltKey ? CLINICAL_SALT_GUIDE[saltKey].usage : '';
+      state.medicines = [{ id: `m-${Date.now()}`, readFromPhoto: q, query: resolvedQuery, form: form || 'tablet', dose: '', duration: '', purpose: purposeHint }];
+      state.aiAnalysis = inferClinicalInsight([resolvedQuery]);
       navigateTo('results');
       const area = document.getElementById('results-content-area');
-      area.innerHTML = `<div class="neu-card p-10 text-center font-extrabold text-teal-600 animate-pulse">Searching official PMBJP Jan Aushadhi dataset for "${escapeHtml(q)}"...</div>`;
+      area.innerHTML = `<div class="neu-card p-10 text-center font-extrabold text-teal-600 animate-pulse">Searching official PMBJP Jan Aushadhi dataset for "${escapeHtml(resolvedQuery)}"...</div>`;
       const data = await searchMedicineQuery(q, form);
       state.searchResponses = [data];
       renderResultsScreen();
@@ -1449,40 +1648,53 @@
             <span class="text-sm sm:text-base font-extrabold text-teal-700 dark:text-teal-300">${idx + 1}. ${escapeHtml(m.query)}</span>
             <span class="neu-pill px-3 py-0.5 text-xs font-bold">${escapeHtml([m.form, m.dose, m.duration].filter(Boolean).join(' • ') || 'Standard Dose')}</span>
           </div>
-          ${m.purpose ? `<p class="text-xs sm:text-sm opacity-85"><strong>Use:</strong> ${escapeHtml(m.purpose)}</p>` : ''}
+          ${m.readFromPhoto && m.readFromPhoto.toLowerCase() !== m.query.toLowerCase() ? `<p class="text-xs font-semibold opacity-75"><strong>Searched Brand / Input:</strong> ${escapeHtml(m.readFromPhoto)}</p>` : ''}
+          ${m.purpose ? `<p class="text-xs sm:text-sm opacity-85"><strong>How to Take:</strong> ${escapeHtml(m.purpose)}</p>` : ''}
         </div>
       `).join('');
 
-      const conditionText = state.aiAnalysis?.likelyCondition || 'Based on prescribed active salts (verify diagnosis with your doctor)';
-      const recoveryText = state.aiAnalysis?.estimatedRecoveryTime || 'Complete the full prescribed duration (typically 3–7 days for acute courses, or ongoing for chronic care)';
+      const inferred = inferClinicalInsight(validMeds.map((m) => m.query));
+      const conditionText = state.aiAnalysis?.likelyCondition || inferred?.likelyCondition || 'Based on prescribed active salts (verify diagnosis with your doctor)';
+      const recoveryText = state.aiAnalysis?.estimatedRecoveryTime || inferred?.estimatedRecoveryTime || 'Complete the full prescribed duration (typically 3–7 days for acute courses, or ongoing for chronic care)';
 
       const genericsHtml = state.searchResponses.map((resp) => {
-        const cards = (resp.results || []).map((item, i) => `
+        const cards = (resp.results || []).map((item, i) => {
+          const perUnit = computePerUnitCost(item.jan_aushadhi_mrp, item.unit_size);
+          return `
           <div class="neu-card-sm p-5 space-y-3 ${i === 0 ? 'ring-2 ring-teal-500/50' : ''}">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <span class="text-[11px] font-extrabold uppercase text-teal-600 dark:text-teal-400">${escapeHtml(item.group)}</span>
-                <h4 class="text-base sm:text-lg font-extrabold mt-0.5">${escapeHtml(item.name)}</h4>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-extrabold uppercase text-teal-600 dark:text-teal-400">${escapeHtml(item.group)}</span>
+                  ${i === 0 ? '<span class="neu-pill px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">★ Best Salt Match</span>' : ''}
+                </div>
+                <h4 class="text-base sm:text-lg font-extrabold mt-1">${escapeHtml(item.name)}</h4>
               </div>
-              <span class="neu-pill px-3 py-1 text-xs font-extrabold text-teal-700 dark:text-teal-300">${item.name_match_percent}% match</span>
+              <span class="neu-pill px-3 py-1 text-xs font-extrabold text-teal-700 dark:text-teal-300 shrink-0">${item.name_match_percent}% match</span>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div class="neu-inset-sm p-2.5">
                 <span class="text-[10px] font-bold uppercase opacity-70 block">Pack / Unit Size</span>
                 <span class="text-xs sm:text-sm font-extrabold">${escapeHtml(item.unit_size || 'Standard')}</span>
+                ${perUnit ? `<span class="text-[11px] font-bold text-teal-600 dark:text-teal-400 block">${escapeHtml(perUnit)}</span>` : ''}
               </div>
               <div class="neu-inset-sm p-2.5">
                 <span class="text-[10px] font-bold uppercase opacity-70 block">Jan Aushadhi MRP</span>
                 <span class="text-sm sm:text-base font-extrabold text-teal-600 dark:text-teal-400">₹${item.jan_aushadhi_mrp.toFixed(2)}</span>
+                <span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 block">Save ~50–80% vs Brand</span>
               </div>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         return `
           <div class="neu-card p-6 sm:p-8 space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-300/40 dark:border-slate-700/50">
-              <span class="neu-inset-sm px-4 py-1.5 text-sm sm:text-base font-extrabold text-teal-700 dark:text-teal-300">💊 Contains: ${escapeHtml(resp.query)}</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-300/40 dark:border-slate-700/50">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="neu-inset-sm px-4 py-1.5 text-sm sm:text-base font-extrabold text-teal-700 dark:text-teal-300">💊 Contains: ${escapeHtml(resp.query)}</span>
+                ${resp.wasBrandTranslated ? `<span class="neu-pill px-3 py-1 text-xs font-bold opacity-85">Matched from brand: "${escapeHtml(resp.originalQuery)}"</span>` : ''}
+              </div>
               <span class="neu-pill px-4 py-1 text-xs font-extrabold">${(resp.results || []).length} Matches</span>
             </div>
             ${cards ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">${cards}</div>` : `<p class="text-sm opacity-75">No matching generic products found for "${escapeHtml(resp.query)}".</p>`}
@@ -1523,12 +1735,28 @@
       speakText(`${text} ${(UI_STRINGS[state.lang] || UI_STRINGS.en).disclaimer}`);
     }
 
+    function openPharmacistSlip() {
+      const body = document.getElementById('pharmacist-slip-body');
+      body.innerHTML = state.searchResponses.map((r, idx) => {
+        const top = r.results?.[0];
+        return `
+          <div class="neu-inset p-4 space-y-1">
+            <span class="text-xs font-extrabold uppercase text-teal-600 dark:text-teal-400">Item #${idx + 1} — Active Salt: ${escapeHtml(r.query)}</span>
+            <p class="text-base sm:text-lg font-extrabold">${top ? escapeHtml(top.name) : escapeHtml(r.query)}</p>
+            ${top ? `<p class="text-xs sm:text-sm font-bold opacity-80">Pack: ${escapeHtml(top.unit_size)} • Official PMBJP MRP: ₹${top.jan_aushadhi_mrp.toFixed(2)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('pharmacist-slip-modal').classList.remove('hidden');
+    }
+
+    function closePharmacistSlip() {
+      document.getElementById('pharmacist-slip-modal').classList.add('hidden');
+    }
+
     function syncProfileField(key, val) {
       state.profile[key] = val;
       localStorage.setItem('mf_patient_profile', JSON.stringify(state.profile));
-      if (key === 'patientName') {
-        document.getElementById('dash-heading-name').textContent = val.trim() || 'Your Personal Health & Hospital Card';
-      }
       if (key === 'hospitalPhone') {
         document.getElementById('call-hospital-btn').href = val.trim() ? `tel:${val.trim()}` : 'tel:108';
       }
