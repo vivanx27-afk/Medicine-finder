@@ -79,6 +79,11 @@
       background-color: var(--bg-base);
       color: var(--text-primary);
       transition: background-color 0.35s ease, color 0.35s ease;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    html {
+      max-width: 100vw;
       overflow-x: hidden;
     }
 
@@ -146,10 +151,10 @@
 
     /* Keep WebGL canvas drawing buffer alive across tab switches */
     .landing-inactive {
-      position: absolute !important;
-      left: -9999px !important;
+      position: fixed !important;
+      left: -200vw !important;
       top: 0 !important;
-      width: 100% !important;
+      width: 320px !important;
       visibility: hidden !important;
       pointer-events: none !important;
     }
@@ -180,22 +185,22 @@
   <!-- ========================================================================
        1. TOP NAVIGATION BAR (Logo, 6 Nav Tabs, Language, API Status, Sound, Theme)
        ======================================================================== -->
-  <header class="sticky top-0 z-40 px-4 sm:px-6 lg:px-8 pt-4 pb-2 backdrop-blur-md">
-    <nav aria-label="Main Navigation" class="max-w-7xl mx-auto neu-card !rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-40 px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2 backdrop-blur-md max-w-full">
+    <nav aria-label="Main Navigation" class="max-w-7xl mx-auto neu-card !rounded-2xl px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3">
       
       <!-- Brand Logo -->
-      <button type="button" onclick="navigateTo('landing')" class="flex items-center gap-2.5 text-left cursor-pointer shrink-0">
-        <div class="w-10 h-10 rounded-xl neu-inset-sm flex items-center justify-center text-teal-600 dark:text-teal-400">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" onclick="navigateTo('landing')" class="flex items-center gap-2 text-left cursor-pointer min-w-0 shrink">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl neu-inset-sm flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
             <path d="m8.5 8.5 7 7"/>
           </svg>
         </div>
-        <div>
-          <span class="font-display font-extrabold text-base sm:text-lg block leading-none">
+        <div class="min-w-0">
+          <span class="font-display font-extrabold text-sm sm:text-lg block leading-none truncate">
             Medicine <span class="text-teal-600 dark:text-teal-400">Finder</span>
           </span>
-          <span class="text-[10px] font-bold uppercase opacity-65 block mt-1">PMBJP India</span>
+          <span class="text-[9px] sm:text-[10px] font-bold uppercase opacity-65 block mt-0.5 sm:mt-1 truncate">PMBJP India</span>
         </div>
       </button>
 
@@ -225,10 +230,10 @@
       </div>
 
       <!-- Right Controls: Language, API Status, Sound, Theme, Mobile Menu -->
-      <div class="flex items-center gap-2">
-        <div class="neu-pill px-3 py-1.5 flex items-center gap-1.5 text-xs font-extrabold">
-          <span>🌐</span>
-          <select id="lang-select" onchange="changeLanguage(this.value)" aria-label="Language" class="bg-transparent focus:outline-none cursor-pointer font-extrabold">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="neu-pill px-2 sm:px-3 py-1 sm:py-1.5 flex items-center gap-1 text-[11px] sm:text-xs font-extrabold">
+          <span class="hidden xs:inline sm:inline">🌐</span>
+          <select id="lang-select" onchange="changeLanguage(this.value)" aria-label="Language" class="bg-transparent focus:outline-none cursor-pointer font-extrabold max-w-[66px] sm:max-w-none">
             <option value="en">English</option>
             <option value="hi">हिन्दी</option>
             <option value="ta">தமிழ்</option>
@@ -240,16 +245,16 @@
           </select>
         </div>
 
-        <button type="button" onclick="toggleApiSettings()" class="neu-pill px-3 py-1.5 flex items-center gap-1.5 text-xs font-extrabold cursor-pointer" title="Configure FastAPI Server URL">
+        <button type="button" onclick="toggleApiSettings()" class="neu-pill px-2 sm:px-3 py-1.5 flex items-center gap-1.5 text-xs font-extrabold cursor-pointer shrink-0" title="Configure FastAPI Server URL">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="api-status-label" class="hidden sm:inline">PMBJP Active</span>
         </button>
 
-        <button type="button" id="sound-btn" onclick="toggleSound()" aria-label="Toggle Sound" class="neu-pill w-9 h-9 hidden sm:flex items-center justify-center text-sm cursor-pointer">🔊</button>
+        <button type="button" id="sound-btn" onclick="toggleSound()" aria-label="Toggle Sound" class="neu-pill w-8 h-8 sm:w-9 sm:h-9 hidden sm:flex items-center justify-center text-sm cursor-pointer shrink-0">🔊</button>
 
-        <button type="button" id="theme-btn" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode" class="neu-pill w-9 h-9 flex items-center justify-center text-sm cursor-pointer">🌙</button>
+        <button type="button" id="theme-btn" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode" class="neu-pill w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm cursor-pointer shrink-0">🌙</button>
 
-        <button type="button" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu" class="lg:hidden neu-pill w-9 h-9 flex items-center justify-center text-sm font-extrabold cursor-pointer">☰</button>
+        <button type="button" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu" class="lg:hidden neu-pill w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-xs sm:text-sm font-extrabold cursor-pointer shrink-0">☰</button>
       </div>
     </nav>
 
