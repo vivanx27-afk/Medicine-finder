@@ -106,7 +106,7 @@ parse_pdf.py, prepare_data.py, clean_data.py, check_gaps.py
 - Duplicate-salt warning when two medicines on a prescription share the same active ingredient
 - Larger brand dictionary
 - Live map of nearby Jan Aushadhi Kendras, stores and hospitals
-- Installable mobile app (PWA)
+  
 
 ## Author
 
