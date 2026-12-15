@@ -114,4 +114,4 @@ Built by **vivanx27-afk**. Questions or ideas are welcome, please open an issue.
 
 ## License
 
-Add a license file before sharing widely, for example MIT.
+MIT License. See the [LICENSE](LICENSE) file.
