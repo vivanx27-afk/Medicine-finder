@@ -2,6 +2,13 @@
 
 Find cheaper generic alternatives for your medicines, using the official **Jan Aushadhi (PMBJP)** price list. Upload a photo of a prescription or search by brand or salt name, see the active salt first, then the Jan Aushadhi options with prices.
 
+<img width="941" height="429" alt="Medicine Finder home page" src="https://github.com/user-attachments/assets/e3159fb5-bc13-44fa-821b-f548b13ef72c" />
+
+**Live demo:** https://vivanx27-afk.github.io/Medicine-finder/
+**API:** https://medicine-finder-1-c83w.onrender.com/ (free hosting, the first request after a pause can take about a minute)
+
+> **Disclaimer:** This tool only compares options. It does not give medical advice and does not replace a doctor or pharmacist. Always confirm the active salt and strength with a doctor or pharmacist before changing any medicine.
+
 **Live demo:** https://vivanx27-afk.github.io/Medicine-finder/
 **API:** https://medicine-finder-1-c83w.onrender.com/ (free hosting, the first request after a pause can take about a minute)
 
