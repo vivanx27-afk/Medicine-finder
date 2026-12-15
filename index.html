@@ -910,7 +910,7 @@
       currentPage: 'landing',
       lang: localStorage.getItem('mf_lang') || 'en',
       soundEnabled: true,
-      apiBaseUrl: localStorage.getItem('mf_api_url') || 'http://127.0.0.1:8000',
+      apiBaseUrl: localStorage.getItem('mf_api_url') || (window.location.origin.startsWith('http') ? window.location.origin : 'https://medicine-finder-1-c83w.onrender.com'),
       medicines: [],
       searchResponses: [],
       aiAnalysis: null,
@@ -1289,7 +1289,7 @@
       if (form) params.set('form', form);
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3200);
+        const timer = setTimeout(() => controller.abort(), 12000);
         const res = await fetch(`${base}/search?${params.toString()}`, { signal: controller.signal });
         clearTimeout(timer);
         if (res.ok) {
