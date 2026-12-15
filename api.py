@@ -1,9 +1,20 @@
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from ocr_core import read_prescription
 from search_core import search
 
 app = FastAPI(title="Medicine Finder API")
+
+# Allow requests from React dev servers, GitHub Pages, or same-origin
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 MAX_BYTES = 10 * 1024 * 1024
 
 
